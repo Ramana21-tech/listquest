@@ -91,6 +91,27 @@ h1 span:hover{transform:translateY(-8px) rotate(-4deg);color:var(--c)}
 .ops .btn{font:600 14px "JetBrains Mono",monospace}
 select.btn{appearance:none;color:var(--ink);background:var(--glass)}
 select.btn option{color:#1a1c3a}
+.lead code{font-family:"JetBrains Mono",monospace;color:var(--b);background:var(--code);padding:1px 7px;border-radius:8px;font-size:.92em}
+.rail{max-width:760px;margin:0 auto}
+#shelf3{flex-wrap:nowrap;gap:8px}
+#shelf3 .slot{flex:1;min-width:0;width:auto;height:112px;transition:transform .15s ease-out,opacity .3s,box-shadow .3s,border-color .3s}
+#shelf3 .name{font-size:11px}
+.slot.dim{opacity:.32}
+.slot.in{border-color:var(--b);box-shadow:0 0 0 3px var(--b),0 0 34px -6px var(--b)}
+.track{position:relative;height:110px;margin-top:6px;touch-action:none}
+.track .line,.track .fill{position:absolute;top:50px;height:4px;border-radius:4px}
+.track .line{left:0;right:0;background:var(--code)}
+.track .fill{background:linear-gradient(90deg,var(--a),var(--c))}
+.tick{position:absolute;top:44px;width:2px;height:16px;background:var(--muted);transform:translateX(-50%);opacity:.6}
+.tick small{position:absolute;top:18px;left:50%;transform:translateX(-50%);font:600 11px "JetBrains Mono",monospace;color:var(--muted)}
+.hd{position:absolute;transform:translateX(-50%);padding:6px 14px;border-radius:99px;color:#fff;font:600 13px "JetBrains Mono",monospace;cursor:grab;touch-action:none;
+  box-shadow:0 10px 24px -8px var(--shadow);transition:left .12s,scale .2s;white-space:nowrap}
+.hd:hover,.hd:active{scale:1.12}
+.hd:active{cursor:grabbing}
+.hd.s{top:0;background:var(--a)}.hd.e{bottom:0;background:var(--c)}
+.hd:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.btn.on{background:var(--a);color:#fff}
+@media(max-width:560px){#shelf3 .emoji{font-size:22px}#shelf3 .name{display:none}#shelf3 .slot{height:84px}}
 @media(max-width:560px){.slot{width:84px;height:112px}.xp span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -109,7 +130,7 @@ select.btn option{color:#1a1c3a}
   <nav class="tabs glass lvls" aria-label="Levels">
     <button class="on" id="lv1">1 · Basics</button>
     <button id="lv2">2 · More About Lists</button>
-    <button disabled title="Coming next">3 · Slicing 🔒</button>
+    <button id="lv3">3 · Slicing</button>
     <button disabled title="Coming next">4 · To-Do List 🔒</button>
   </nav>
   <div id="L1">
@@ -159,6 +180,26 @@ select.btn option{color:#1a1c3a}
         <div class="hud"><span>Mission <b id="mi">1</b>/5</span><span>Moves <b id="mv">0</b></span><span>Par <b id="par">1</b></span></div>
         <button class="btn" id="restart2">Restart mission</button>
       </div>
+    </section>
+  </div>
+
+  <div id="L3" hidden>
+    <h1 id="title3">Level 3: Slice it</h1>
+    <p class="lead">A slice grabs a stretch of the list: <code>fruits[start:stop:step]</code>. The start box is included, the stop box is not. Drag the handles and pick a step.</p>
+    <section class="stage glass">
+      <div class="prompt" id="p3"></div>
+      <div class="goal" id="goal3"></div>
+      <div class="rail">
+        <div class="shelf" id="shelf3"></div>
+        <div class="track" id="track"></div>
+      </div>
+      <div class="ops" id="steps">
+        <span class="cm" style="align-self:center">step</span>
+        <button class="btn" data-step="1">1</button><button class="btn" data-step="2">2</button>
+        <button class="btn" data-step="3">3</button><button class="btn" data-step="-1">-1</button>
+      </div>
+      <div class="code" id="code3"></div>
+      <div class="row"><div class="hud"><span>Mission <b id="mi3">1</b>/5</span></div><button class="btn" id="skip3">Skip mission</button></div>
     </section>
   </div>
 </div>
@@ -319,11 +360,77 @@ document.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>op(b.dataset.op)
 $("restart2").onclick=loadMission;
 
 function setLevel(n){
-  $("L1").hidden=n!==1; $("L2").hidden=n!==2;
-  $("lv1").classList.toggle("on",n===1); $("lv2").classList.toggle("on",n===2);
+  [1,2,3].forEach(k=>{ $("L"+k).hidden=n!==k; $("lv"+k).classList.toggle("on",n===k); });
   if(n===2&&!l2.length) loadMission();
+  if(n===3) render3();
 }
-$("lv1").onclick=()=>setLevel(1); $("lv2").onclick=()=>setLevel(2);
+$("lv1").onclick=()=>setLevel(1); $("lv2").onclick=()=>setLevel(2); $("lv3").onclick=()=>setLevel(3);
+
+/* ---------- Level 3: slicing ---------- */
+$("title3").innerHTML=[...$("title3").textContent].map(c=>c===" "?" ":`<span>${c}</span>`).join("");
+const N=POOL.length;
+const S3=[
+ {t:"Get the first three fruits.",a:[0,1,2]},
+ {t:"Get the last two fruits.",a:[6,7]},
+ {t:"Get every second fruit, starting from the first.",a:[0,2,4,6]},
+ {t:"Get items 5, 4, 3, 2 in that order.",a:[5,4,3,2]},
+ {t:"Get every third fruit, starting from index 1.",a:[1,4,7]}
+];
+let m3=0,st=0,sp=N,stp=1,won3=false;
+const track=$("track");
+track.innerHTML=`<div class="line"></div><div class="fill" id="fill"></div>`
+  +Array.from({length:N+1},(_,i)=>`<div class="tick" style="left:${i/N*100}%"><small>${i}</small></div>`).join("")
+  +`<button class="hd s" id="hs" aria-label="Start handle"></button><button class="hd e" id="he" aria-label="Stop handle"></button>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function drag(h,set){
+  h.onpointerdown=e=>{ h.setPointerCapture(e.pointerId); h.onpointermove=ev=>{
+    const r=track.getBoundingClientRect(); set(Math.round(clamp((ev.clientX-r.left)/r.width,0,1)*N)); }; };
+  h.onpointerup=()=>{h.onpointermove=null};
+  h.onkeydown=e=>{ const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0; if(d){e.preventDefault();set(null,d);} };
+}
+drag($("hs"),(v,d)=>{st=clamp(v===null?st+d:v,0,N);render3();});
+drag($("he"),(v,d)=>{sp=clamp(v===null?sp+d:v,0,N);render3();});
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{stp=+b.dataset.step;render3();});
+
+function picks(){
+  const r=[];
+  if(stp>0){ for(let i=st;i<sp;i+=stp) r.push(i); }
+  else { for(let i=Math.min(st,N-1);i>sp;i+=stp) r.push(i); }
+  return r;
+}
+function render3(){
+  const M=S3[m3], P=picks(), names=POOL.map(x=>x[1]);
+  $("p3").textContent=`Mission ${m3+1}: ${M.t}`;
+  $("mi3").textContent=m3+1;
+  $("goal3").innerHTML=`Goal:`+M.a.map(i=>`<i>${POOL[i][0]}</i>`).join("");
+  $("shelf3").innerHTML=POOL.map((x,i)=>`<div class="slot ${P.includes(i)?"in":"dim"}">
+    <span class="tag pos">${i}</span><span class="emoji">${x[0]}</span><span class="name">'${x[1]}'</span><span class="tag neg">${i-N}</span></div>`).join("");
+  $("shelf3").querySelectorAll(".slot").forEach(s=>{
+    s.onpointermove=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      s.style.transform=`rotateY(${(x-.5)*24}deg) rotateX(${(.5-y)*24}deg) translateY(-5px)`;
+      s.style.setProperty("--mx",x*100+"%");s.style.setProperty("--my",y*100+"%");};
+    s.onpointerenter=()=>{follow.textContent="in the slice?";follow.classList.add("on")};
+    s.onpointerleave=()=>{s.style.transform="";follow.classList.remove("on")};
+  });
+  $("hs").style.left=st/N*100+"%"; $("hs").textContent=`start ${st}`;
+  $("he").style.left=sp/N*100+"%"; $("he").textContent=`stop ${sp}`;
+  const lo=Math.min(st,sp), hi=Math.max(st,sp);
+  $("fill").style.left=lo/N*100+"%"; $("fill").style.width=(hi-lo)/N*100+"%";
+  document.querySelectorAll("[data-step]").forEach(b=>b.classList.toggle("on",+b.dataset.step===stp));
+  const expr=`fruits[<span class="n">${st}</span>:<span class="n">${sp}</span>${stp!==1?`:<span class="n">${stp}</span>`:""}]`;
+  $("code3").innerHTML=`<span class="n">fruits</span> = [${names.map(x=>`<span class="s">'${x}'</span>`).join(", ")}]\n`
+    +`<span class="k">print</span>(${expr})\n<span class="cm"># ${P.length?"["+P.map(i=>`'${names[i]}'`).join(", ")+"]":"[]  (empty: nothing between start and stop)"}</span>`;
+  if(!won3 && JSON.stringify(P)===JSON.stringify(M.a)){
+    won3=true; gain(20);
+    $("p3").innerHTML=`Mission complete! <code>${expr.replace(/<[^>]+>/g,"")}</code> +20 XP`;
+    setTimeout(nextM3,1900);
+  }
+}
+function nextM3(){
+  if(m3<S3.length-1) m3++; else { toast("🏆 Level 3 cleared: Slicing master!"); m3=0; }
+  st=0; sp=N; stp=1; won3=false; render3();
+}
+$("skip3").onclick=nextM3;
 </script>
 </body>
 </html>
