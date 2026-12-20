@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ListQuest · Level 1: List Basics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0f1f; --ink:#eef0ff; --muted:#9aa0c8;
+  --glass:rgba(255,255,255,.08); --glass-b:rgba(255,255,255,.22); --shadow:rgba(0,0,0,.45);
+  --a:#8b7bff; --b:#22d3c5; --c:#ff7ab6; --ok:#3ddc97; --bad:#ff5c7a;
+  --code:rgba(8,10,25,.55);
+}
+[data-theme="light"]{
+  --bg:#eceaff; --ink:#1a1c3a; --muted:#5b5f8a;
+  --glass:rgba(255,255,255,.55); --glass-b:rgba(255,255,255,.95); --shadow:rgba(70,60,140,.25);
+  --a:#6a58f2; --b:#0fb5a8; --c:#f0559a; --code:rgba(255,255,255,.7);
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;transition:background .5s,color .5s;overflow-x:hidden;cursor:default}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:var(--a);top:-100px;left:-80px}
+.b2{width:360px;height:360px;background:var(--b);bottom:-80px;right:5%;animation-delay:-6s}
+.b3{width:280px;height:280px;background:var(--c);top:40%;left:55%;animation-delay:-11s}
+@keyframes drift{to{transform:translate(60px,-40px) scale(1.15)}}
+#glow{position:fixed;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,color-mix(in srgb,var(--a) 35%,transparent),transparent 65%);left:-999px;top:-999px;transition:opacity .3s}
+#follow{position:fixed;z-index:50;pointer-events:none;padding:4px 10px;border-radius:99px;font:600 13px "JetBrains Mono",monospace;
+  background:var(--ink);color:var(--bg);opacity:0;transform:translate(16px,16px) scale(.8);transition:opacity .15s,transform .15s}
+#follow.on{opacity:1;transform:translate(16px,16px) scale(1)}
+.wrap{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:24px 20px 70px}
+.glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:26px;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 18px 50px -12px var(--shadow),inset 0 1px 0 rgba(255,255,255,.35)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;border-radius:99px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.xp{flex:1;max-width:260px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--code);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--b),var(--a),var(--c));transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.toggle{width:44px;height:44px;border-radius:50%;font-size:20px;transition:transform .4s}
+.toggle:hover{transform:rotate(25deg) scale(1.1)}
+h1{font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:46px 0 12px}
+h1 span{display:inline-block;transition:transform .2s,color .2s}
+h1 span:hover{transform:translateY(-8px) rotate(-4deg);color:var(--c)}
+.lead{color:var(--muted);max-width:56ch;margin-bottom:28px}
+.tabs{display:inline-flex;padding:5px;border-radius:99px;margin-bottom:18px}
+.tabs button{padding:8px 20px;border-radius:99px;font-weight:700;transition:background .25s,color .25s}
+.tabs button.on{background:linear-gradient(120deg,var(--a),var(--c));color:#fff}
+.stage{padding:26px 22px 30px}
+.prompt{min-height:30px;font-size:19px;font-weight:700;margin-bottom:22px}
+.prompt code{font-family:"JetBrains Mono",monospace;color:var(--b);background:var(--code);padding:2px 9px;border-radius:9px}
+.shelf{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;perspective:900px;padding:20px 0 16px}
+.slot{position:relative;width:100px;height:128px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .3s,border-color .3s;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.35),transparent 55%),var(--glass);
+  border:1px solid var(--glass-b);backdrop-filter:blur(14px);box-shadow:0 12px 30px -10px var(--shadow),inset 0 1px 0 rgba(255,255,255,.4)}
+.slot:hover{box-shadow:0 22px 40px -10px var(--shadow),0 0 0 2px var(--a)}
+.slot:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.slot.sel{border-color:var(--b);box-shadow:0 0 0 3px var(--b),0 0 40px -4px var(--b)}
+.slot.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.slot.shake{animation:shake .4s}
+.slot.win{animation:pop .5s;box-shadow:0 0 0 3px var(--ok),0 0 40px -4px var(--ok)}
+@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.emoji{font-size:40px;transform:translateZ(30px)}
+.name{font:600 13px "JetBrains Mono",monospace;transform:translateZ(18px)}
+.tag{position:absolute;left:50%;transform:translateX(-50%) translateZ(24px);font:600 12px "JetBrains Mono",monospace;padding:2px 9px;border-radius:99px;transition:opacity .3s}
+.pos{top:-11px;background:var(--a);color:#fff}
+.neg{bottom:-11px;background:var(--c);color:#fff}
+.hide-tags .tag{opacity:0}
+.legend{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--muted);margin-top:10px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:22px}
+.btn{padding:10px 20px;border-radius:99px;font-weight:700;background:var(--glass);border:1px solid var(--glass-b);transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-3px);background:var(--a);color:#fff}
+.btn:disabled{opacity:.4;pointer-events:none}
+.code{margin-top:20px;padding:18px 20px;border-radius:18px;background:var(--code);font:400 15px/1.8 "JetBrains Mono",monospace;overflow-x:auto;white-space:pre}
+.k{color:var(--c)}.s{color:var(--b)}.n{color:var(--a)}.cm{color:var(--muted)}
+.hud{display:flex;gap:16px;font-size:14px;color:var(--muted)}
+.hud b{color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);padding:14px 26px;border-radius:99px;z-index:60;font-weight:800;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:560px){.slot{width:84px;height:112px}.xp span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="glow"></div><div id="follow"></div>
+
+<div class="wrap">
+  <header class="glass">
+    <div class="logo">ListQuest</div>
+    <div class="xp"><span>XP</span><div class="bar"><i id="xpbar"></i></div><b id="xptxt">0</b></div>
+    <button class="toggle glass" id="theme" aria-label="Toggle dark and light mode">🌙</button>
+  </header>
+
+  <h1 id="title">Level 1: Meet the list</h1>
+  <p class="lead">A list is a row of numbered boxes in memory. Click a box to see its index, then switch to Challenge and prove you can find any item.</p>
+
+  <div class="tabs glass" role="tablist">
+    <button class="on" id="tExplore">Explore</button>
+    <button id="tChallenge">Challenge</button>
+  </div>
+
+  <section class="stage glass">
+    <div class="prompt" id="prompt"></div>
+    <div class="shelf" id="shelf"></div>
+    <div class="legend"><span><b style="background:var(--a)"></b>forward index</span><span><b style="background:var(--c)"></b>negative index</span></div>
+    <div class="code" id="code"></div>
+    <div class="row">
+      <div class="hud"><span>Streak <b id="streak">0</b></span><span>Solved <b id="solved">0</b></span></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" id="add">append()</button>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="toast" class="glass"></div>
+
+<script>
+const POOL=[["🍎","apple"],["🍌","banana"],["🍒","cherry"],["🥭","mango"],["🍇","grape"],["🍍","pineapple"],["🥝","kiwi"],["🍑","peach"]];
+let items=POOL.slice(0,5), sel=-1, mode="explore", target=null, xp=0, streak=0, solved=0, locked=false;
+const $=id=>document.getElementById(id);
+const shelf=$("shelf"), follow=$("follow");
+
+// theme
+const root=document.documentElement;
+try{const t=localStorage.getItem("lq-theme"); if(t) root.dataset.theme=t;}catch(e){}
+function syncTheme(){ $("theme").textContent=root.dataset.theme==="dark"?"🌙":"☀️"; }
+$("theme").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark"; syncTheme(); try{localStorage.setItem("lq-theme",root.dataset.theme)}catch(e){}};
+syncTheme();
+
+// title letters react on hover
+$("title").innerHTML=[...$("title").textContent].map(c=>c===" "?" ":`<span>${c}</span>`).join("");
+
+// cursor glow + follow text
+addEventListener("pointermove",e=>{
+  const g=$("glow"); g.style.left=e.clientX+"px"; g.style.top=e.clientY+"px";
+  follow.style.left=e.clientX+"px"; follow.style.top=e.clientY+"px";
+});
+
+function render(){
+  const n=items.length;
+  shelf.classList.toggle("hide-tags",mode==="challenge"&&!locked);
+  shelf.innerHTML=items.map((it,i)=>`<button class="slot${i===sel?" sel":""}" data-i="${i}" aria-label="${it[1]}, index ${i}">
+    <span class="tag pos">${i}</span><span class="emoji">${it[0]}</span><span class="name">'${it[1]}'</span><span class="tag neg">${i-n}</span></button>`).join("");
+  shelf.querySelectorAll(".slot").forEach(s=>{
+    const i=+s.dataset.i;
+    s.onclick=()=>pick(i,s);
+    s.onpointermove=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      s.style.transform=`rotateY(${(x-.5)*28}deg) rotateX(${(.5-y)*28}deg) translateY(-6px)`;
+      s.style.setProperty("--mx",x*100+"%");s.style.setProperty("--my",y*100+"%");};
+    s.onpointerenter=()=>{follow.textContent=mode==="explore"?`index ${i}`:"click me";follow.classList.add("on")};
+    s.onpointerleave=()=>{s.style.transform="";follow.classList.remove("on")};
+  });
+  drawCode();
+}
+
+function drawCode(){
+  const n=items.length, names=items.map(x=>`<span class="s">'${x[1]}'</span>`).join(", ");
+  let c=`<span class="n">fruits</span> = [${names}]\n<span class="k">print</span>(<span class="k">len</span>(fruits))   <span class="cm"># ${n}</span>`;
+  if(mode==="explore"&&sel>=0){
+    const it=items[sel];
+    c+=`\n<span class="k">print</span>(fruits[<span class="n">${sel}</span>])    <span class="cm"># '${it[1]}'</span>\n<span class="k">print</span>(fruits[<span class="n">${sel-n}</span>])   <span class="cm"># same item, counted from the end</span>`;
+  } else if(mode==="explore"){ c+=`\n<span class="cm"># click a box to see its index</span>`; }
+  $("code").innerHTML=c;
+}
+
+function setPrompt(){
+  if(mode==="explore"){ $("prompt").innerHTML= sel<0?"Click any box.":`That's <code>fruits[${sel}]</code> or <code>fruits[${sel-items.length}]</code>`; return; }
+  $("prompt").innerHTML=`Click the box for <code>fruits[${target.expr}]</code>`;
+}
+
+function newTarget(){
+  const n=items.length, i=Math.floor(Math.random()*n), neg=Math.random()<.5;
+  target={i,expr:neg?i-n:i}; locked=false; setPrompt(); render();
+}
+
+function pick(i,el){
+  if(mode==="explore"){ sel=i; el.classList.add("pop"); render(); setPrompt(); return; }
+  if(locked) return;
+  if(i===target.i){
+    locked=true; streak++; solved++; gain(10); updHud();
+    render(); shelf.children[i].classList.add("win");
+    $("prompt").innerHTML=`Correct! <code>fruits[${target.expr}]</code> is '${items[i][1]}'`;
+    setTimeout(newTarget,1300);
+  } else {
+    streak=0; updHud(); el.classList.add("shake"); setTimeout(()=>el.classList.remove("shake"),420);
+    $("prompt").innerHTML=`Not that one. Index 0 is the first box; -1 is the last. Try again.`;
+  }
+}
+
+function gain(v){
+  const before=xp; xp+=v; $("xptxt").textContent=xp;
+  $("xpbar").style.width=Math.min(100,xp)+"%";
+  if(before<100&&xp>=100) toast("🏆 Level 1 cleared: Indexing master!");
+}
+function updHud(){ $("streak").textContent=streak; $("solved").textContent=solved; }
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); setTimeout(()=>e.classList.remove("on"),3200); }
+
+function setMode(m){
+  mode=m; sel=-1; $("tExplore").classList.toggle("on",m==="explore"); $("tChallenge").classList.toggle("on",m==="challenge");
+  if(m==="challenge") newTarget(); else { locked=false; setPrompt(); render(); }
+}
+$("tExplore").onclick=()=>setMode("explore");
+$("tChallenge").onclick=()=>setMode("challenge");
+$("add").onclick=()=>{
+  if(items.length>=POOL.length) return;
+  items.push(POOL[items.length]); sel=-1; if(mode==="challenge") newTarget(); else {setPrompt();render();}
+  shelf.lastElementChild.classList.add("pop"); $("add").disabled=items.length>=POOL.length;
+};
+$("reset").onclick=()=>{items=POOL.slice(0,5); $("add").disabled=false; setMode(mode);};
+setMode("explore");
+</script>
+</body>
+</html>
