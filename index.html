@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ListQuest · Level 1: List Basics</title>
+<title>ListQuest · Learn Python Lists by Playing</title>
+<meta name="description" content="ListQuest: an interactive game to learn Python lists, slicing and a to-do list, with a built-in Python code lab that gives marks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧩%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -131,6 +133,23 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
 .tr{padding:7px 14px;border-radius:12px;background:var(--code);margin-top:7px;font-size:14px;border-left:4px solid var(--muted)}
 .tr.ok{border-left-color:var(--ok)}.tr.no{border-left-color:var(--bad)}
 .lab textarea{min-height:170px}
+.how{margin-top:16px;padding:12px 20px;border-radius:18px}.how summary{cursor:pointer;font-weight:700}.how p{margin-top:8px;color:var(--muted);font-size:15px}
+#foot{margin-top:46px;padding:16px 22px;border-radius:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:14px;color:var(--muted)}
+#foot a{color:var(--b);margin-left:14px;text-decoration:none;font-weight:700}#foot a:hover{text-decoration:underline}
+#report{position:fixed;inset:0;z-index:80;overflow:auto;padding:30px 16px;background:rgba(5,6,18,.6)}
+#report[hidden]{display:none}
+.rcard{max-width:720px;margin:0 auto;padding:28px}
+#rname{width:100%;margin:6px 0 4px;border-radius:99px;padding:10px 18px;font:500 15px "Bricolage Grotesque",sans-serif;color:var(--ink);background:var(--code);border:1px solid var(--glass-b);outline:0}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body>*:not(#report){display:none!important}
+ body{background:#fff}
+ #report{position:static;background:none;overflow:visible;padding:0}
+ .rcard{box-shadow:none;border:1px solid #bbb;background:#fff;backdrop-filter:none}
+ #report *{color:#111!important}
+ .tr{background:#f1f1f6!important}.bar{background:#ddd!important}
+ .noprint{display:none!important}
+}
 @media(max-width:560px){#shelf3 .emoji{font-size:22px}#shelf3 .name{display:none}#shelf3 .slot{height:84px}}
 @media(max-width:560px){.slot{width:84px;height:112px}.xp span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -145,6 +164,7 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
     <div class="logo">ListQuest</div>
     <div class="xp"><span>XP</span><div class="bar"><i id="xpbar"></i></div><b id="xptxt">0</b></div>
     <div class="pill" id="marks">Marks <b>0</b></div>
+    <button class="btn" id="repbtn" style="padding:8px 16px">Report</button>
     <button class="toggle glass" id="theme" aria-label="Toggle dark and light mode">🌙</button>
   </header>
 
@@ -154,6 +174,10 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
     <button id="lv3">3 · Slicing</button>
     <button id="lv4">4 · To-Do List</button>
   </nav>
+  <details class="glass how" open>
+    <summary>How ListQuest works</summary>
+    <p>Play the game in each level to earn XP. Then open the Code Lab under it and write real Python: each question is worth 10 marks, checked by hidden tests, for 120 marks in total. Press Report any time for your score sheet.</p>
+  </details>
   <div id="L1">
   <h1 id="title">Level 1: Meet the list</h1>
   <p class="lead">A list is a row of numbered boxes in memory. Click a box to see its index, then switch to Challenge and prove you can find any item.</p>
@@ -224,6 +248,7 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
       <div class="code" id="code3"></div>
       <div class="row"><div class="hud"><span>Mission <b id="mi3">1</b>/5</span></div><button class="btn" id="skip3">Skip mission</button></div>
     </section>
+    <div id="lab3"></div>
   </div>
 
   <div id="L4" hidden>
@@ -249,6 +274,20 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
       </div>
       <div class="term" id="pyout">Output appears here.</div>
     </section>
+    <div id="lab4"></div>
+  </div>
+  <footer id="foot" class="glass">
+    <span>Built by <b>Rams</b> · MCA + MBA (HR) · Tech meets HR</span>
+    <span><a href="https://linkedin.com/in/ramana-vs-trichy-mca-mba" target="_blank" rel="noopener">LinkedIn</a><a href="https://ramana21-tech.github.io" target="_blank" rel="noopener">Portfolio</a><a href="https://github.com/ramana21-tech" target="_blank" rel="noopener">GitHub</a></span>
+  </footer>
+</div>
+<div id="report" hidden>
+  <div class="rcard glass">
+    <h2 class="sub">ListQuest Report</h2>
+    <input id="rname" class="noprint" maxlength="40" placeholder="Type your name for the report" aria-label="Your name">
+    <div id="rbody"></div>
+    <p class="lead" style="margin:16px 0 0;font-size:13px">Built by Rams · ListQuest, an interactive Python lists course</p>
+    <div class="row noprint"><button class="btn" id="rprint">Print / Save as PDF</button><button class="btn" id="rclose">Close</button></div>
   </div>
 </div>
 <div id="toast" class="glass"></div>
@@ -576,12 +615,12 @@ const CH={
   sol:"fruits = ['apple', 'banana', 'cherry', 'mango']\nprint(len(fruits))"},
  {title:"Index it",task:"Print the first colour, then the last colour using a negative index. Do not change the list.",
   starter:"colors = ['red', 'green', 'blue', 'yellow']\n\n# print the first item, then the last item\n",
-  tests:[["colors is unchanged","colors == ['red', 'green', 'blue', 'yellow']"],["printed red then yellow","_out.split() == ['red', 'yellow']"],["used a negative index","'[-1]' in _src.replace(' ', '')"]],
+  tests:[["colors is unchanged and the first item was printed","colors == ['red', 'green', 'blue', 'yellow'] and _out.split()[:1] == ['red']"],["printed red then yellow","_out.split() == ['red', 'yellow']"],["used a negative index","'[-1]' in _src.replace(' ', '')"]],
   hint:"The first item is colors[0]. The last item is colors[-1].",
   sol:"colors = ['red', 'green', 'blue', 'yellow']\nprint(colors[0])\nprint(colors[-1])"},
  {title:"Change and check",task:"Lists can be changed. Set the first score to 90, then print <code>True</code> or <code>False</code> for whether 80 is one of the scores.",
   starter:"scores = [45, 80, 62]\n\n# 1) change the first score to 90\n# 2) print True or False: is 80 one of the scores?\n",
-  tests:[["first score is now 90","scores[0] == 90"],["other scores untouched","scores[1:] == [80, 62]"],["printed True","_out.strip().splitlines()[-1] == 'True'"],["used the in operator","' in ' in _src"]],
+  tests:[["first score is now 90","scores[0] == 90"],["other scores untouched","scores[0] == 90 and scores[1:] == [80, 62]"],["printed True","_out.strip().splitlines()[-1] == 'True'"],["used the in operator","' in ' in _src"]],
   hint:"Assign with scores[0] = 90. The in operator gives True or False: 80 in scores.",
   sol:"scores = [45, 80, 62]\nscores[0] = 90\nprint(80 in scores)"}
 ],
@@ -598,7 +637,7 @@ const CH={
   sol:"nums = [7, 2, 9, 4]\nnums.sort()\nbiggest = nums.pop()\nprint(nums)"},
  {title:"Write a function",task:"Write <code>top_two(items)</code> that returns the two largest numbers as a list, largest first. It must not change the original list.",
   starter:"def top_two(items):\n    # return the two largest numbers, largest first\n    # do not change the original list\n    pass\n",
-  tests:[["top_two([5, 1, 9, 3]) gives [9, 5]","top_two([5, 1, 9, 3]) == [9, 5]"],["top_two([2, 8]) gives [8, 2]","top_two([2, 8]) == [8, 2]"],["the original list is not changed","(lambda a: (top_two(a), a)[1])([5, 1, 9, 3]) == [5, 1, 9, 3]"],["works with duplicates","top_two([4, 4, 1]) == [4, 4]"]],
+  tests:[["top_two([5, 1, 9, 3]) gives [9, 5]","top_two([5, 1, 9, 3]) == [9, 5]"],["top_two([2, 8]) gives [8, 2]","top_two([2, 8]) == [8, 2]"],["the original list is not changed","(lambda a: (top_two(a), a)[1])([5, 1, 9, 3]) == [5, 1, 9, 3] and top_two([5, 1, 9, 3]) == [9, 5]"],["works with duplicates","top_two([4, 4, 1]) == [4, 4]"]],
   hint:"sorted(items, reverse=True) makes a new sorted list without touching the original. Then slice the first two.",
   sol:"def top_two(items):\n    return sorted(items, reverse=True)[:2]"}
 ]};
@@ -608,10 +647,15 @@ const maxMarks=()=>Object.values(CH).reduce((a,l)=>a+l.length*10,0);
 const gotMarks=()=>Object.values(LS).reduce((a,v)=>a+(v.best||0),0);
 function showMarks(){ $("marks").innerHTML=`Marks <b>${gotMarks()}</b>/${maxMarks()}`; }
 const GRADER=`import io, json, contextlib, traceback
+def _cap(f, *a):
+    b = io.StringIO()
+    with contextlib.redirect_stdout(b):
+        f(*a)
+    return b.getvalue()
 def _lq_grade(src, tests):
     tests = json.loads(tests)
     buf = io.StringIO()
-    ns = {"__name__": "__main__", "_src": src}
+    ns = {"__name__": "__main__", "_src": src, "_cap": _cap}
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
         try:
             exec(compile(src, "<your code>", "exec"), ns)
@@ -685,7 +729,67 @@ function mountLab(L,el){
   });
   draw();
 }
-mountLab(1,$("lab1")); mountLab(2,$("lab2")); showMarks();
+CH[3]=[
+ {title:"First three",task:"Use a slice to make <code>first3</code> from the first three fruits, then print it.",
+  starter:"fruits = ['apple', 'banana', 'cherry', 'mango', 'grape', 'kiwi']\n\n# make first3 with a slice, then print it\n",
+  tests:[["first3 is apple, banana, cherry","first3 == ['apple', 'banana', 'cherry']"],["you used a slice","'[:3]' in _src.replace(' ', '') or '[0:3]' in _src.replace(' ', '')"],["you printed the slice","_out.strip() == str(['apple', 'banana', 'cherry'])"]],
+  hint:"fruits[start:stop] includes start and stops before stop. Start can be left empty.",
+  sol:"fruits = ['apple', 'banana', 'cherry', 'mango', 'grape', 'kiwi']\nfirst3 = fruits[:3]\nprint(first3)"},
+ {title:"Every other item",task:"Make <code>picked</code> from every second number, starting with the first, using a step. Then print it.",
+  starter:"nums = [10, 20, 30, 40, 50, 60, 70]\n\n# make picked: every second item, starting from the first\n# then print it\n",
+  tests:[["picked is [10, 30, 50, 70]","picked == [10, 30, 50, 70]"],["you used a step of 2","'::2' in _src.replace(' ', '')"],["you printed it","_out.strip() == '[10, 30, 50, 70]'"]],
+  hint:"The third number in a slice is the step: nums[::2].",
+  sol:"nums = [10, 20, 30, 40, 50, 60, 70]\npicked = nums[::2]\nprint(picked)"},
+ {title:"Reverse the middle",task:"Make <code>mid</code> from the letters at positions 5, 4, 3 and 2, in that order, using one slice with a negative step.",
+  starter:"letters = list('ABCDEFGH')\n\n# make mid: the letters at positions 5, 4, 3 and 2, in that order\n# then print it\n",
+  tests:[["mid is ['F', 'E', 'D', 'C']","mid == ['F', 'E', 'D', 'C']"],["letters is unchanged","letters == list('ABCDEFGH') and mid == ['F', 'E', 'D', 'C']"],["you used a negative step","':-1]' in _src.replace(' ', '')"]],
+  hint:"With a negative step you start high and stop lower: letters[5:1:-1]. The stop position is not included.",
+  sol:"letters = list('ABCDEFGH')\nmid = letters[5:1:-1]\nprint(mid)"}
+];
+CH[4]=[
+ {title:"Add and view",task:"Write <code>add_task(task)</code> to append to <code>todos</code>, and <code>view_tasks()</code> to print each task as <code>1. text</code>. If empty, print <code>Nothing to do!</code>",
+  starter:"todos = []\n\ndef add_task(task):\n    pass\n\ndef view_tasks():\n    pass\n",
+  tests:[["add_task adds to the end","(todos.clear(), add_task('a'), add_task('b'), list(todos))[3] == ['a', 'b']"],["view_tasks prints 1. x and 2. y","(todos.clear(), add_task('x'), add_task('y'), _cap(view_tasks))[3].strip().splitlines() == ['1. x', '2. y']"],["empty list prints Nothing to do!","(todos.clear(), _cap(view_tasks))[1].strip() == 'Nothing to do!'"],["you used enumerate","'enumerate' in _src"]],
+  hint:"todos.append(task). For numbering, enumerate(todos, 1) starts counting at 1.",
+  sol:"todos = []\n\ndef add_task(task):\n    todos.append(task)\n\ndef view_tasks():\n    if not todos:\n        print('Nothing to do!')\n    for i, t in enumerate(todos, 1):\n        print(f'{i}. {t}')"},
+ {title:"Remove by number",task:"Write <code>remove_task(number)</code>. Numbers start at 1. Return the removed task, or <code>None</code> if the number is invalid (and change nothing).",
+  starter:"todos = []\n\ndef remove_task(number):\n    # number starts at 1, like in the numbered list\n    # return the removed task, or None if the number is invalid\n    pass\n",
+  tests:[["remove_task(2) returns the 2nd task","(todos.__setitem__(slice(None), ['a', 'b', 'c']), remove_task(2))[1] == 'b'"],["the list becomes ['a', 'c']","(todos.__setitem__(slice(None), ['a', 'b', 'c']), remove_task(2), list(todos))[2] == ['a', 'c']"],["number 9 gives None and changes nothing","(todos.__setitem__(slice(None), ['a', 'b']), remove_task(2))[1] == 'b' and (todos.__setitem__(slice(None), ['a']), remove_task(9), list(todos))[1:] == (None, ['a'])"],["number 0 gives None and changes nothing","(todos.__setitem__(slice(None), ['a', 'b']), remove_task(2))[1] == 'b' and (todos.__setitem__(slice(None), ['a']), remove_task(0), list(todos))[1:] == (None, ['a'])"]],
+  hint:"Check 1 <= number <= len(todos) first. Then todos.pop(number - 1), because list positions start at 0.",
+  sol:"todos = []\n\ndef remove_task(number):\n    if 1 <= number <= len(todos):\n        return todos.pop(number - 1)\n    return None"},
+ {title:"Done list and progress",task:"Write <code>complete(task)</code> to move a task from <code>todos</code> to <code>done</code> (return True, or False if not found), and <code>progress()</code> to return a string like <code>'1/3'</code> (done out of total).",
+  starter:"todos = []\ndone = []\n\ndef complete(task):\n    pass\n\ndef progress():\n    pass\n",
+  tests:[["complete moves the task to done","(todos.__setitem__(slice(None), ['a', 'b']), done.clear(), complete('a'), list(todos), list(done))[3:] == (['b'], ['a'])"],["returns True, then False if missing","(todos.__setitem__(slice(None), ['a']), done.clear(), complete('a'), complete('zzz'))[2:] == (True, False)"],["progress() gives '1/3'","(todos.__setitem__(slice(None), ['b', 'c']), done.__setitem__(slice(None), ['a']), progress())[2] == '1/3'"],["you used append()","'.append(' in _src"]],
+  hint:"Check task in todos. Then todos.remove(task) and done.append(task). progress uses len(done) and len(done) + len(todos).",
+  sol:"todos = []\ndone = []\n\ndef complete(task):\n    if task in todos:\n        todos.remove(task)\n        done.append(task)\n        return True\n    return False\n\ndef progress():\n    return f'{len(done)}/{len(done) + len(todos)}'"}
+];
+
+/* ---------- Report ---------- */
+const LV=["Basics","More About Lists","Slicing","To-Do List"];
+function renderReport(){
+  const name=($("rname").value||"").trim()||"Learner";
+  let tot=0, rows="", review=[], full=0;
+  Object.keys(CH).forEach(L=>{
+    let got=0;
+    CH[L].forEach((q,i)=>{ const v=LS[L+"-"+i]||{}, b=v.done?v.best:null; got+=b||0; if(b===10) full++;
+      if(b===null||b<7) review.push(`Level ${L} · ${q.title}${b===null?" (not attempted)":` (${b}/10)`}`); });
+    tot+=got; const mx=CH[L].length*10;
+    rows+=`<div class="tr" style="border-left-color:var(--a)"><b>Level ${L}: ${LV[L-1]}</b><span style="float:right">${got}/${mx}</span><div class="bar" style="margin-top:6px"><i style="width:${got/mx*100}%"></i></div></div>`;
+  });
+  const mx=maxMarks(), pc=Math.round(tot/mx*100), grade=pc>=90?"A+":pc>=80?"A":pc>=65?"B":pc>=50?"C":"Keep practising";
+  $("rbody").innerHTML=`<p class="lead" style="margin:6px 0 14px"><b>${esc(name)}</b> · ${new Date().toLocaleDateString()}</p>
+   <div style="font-size:42px;font-weight:800;letter-spacing:-.03em">${tot}/${mx} <span style="font-size:20px;color:var(--muted)">${pc}% · Grade ${grade}</span></div>
+   ${rows}<div class="tr">Game XP: <b>${xp}</b> · Full-mark questions: <b>${full}</b></div>
+   <h3 class="sub" style="font-size:17px;margin-top:16px">${review.length?"Review these":"Nothing to review. Great work!"}</h3>${review.map(t=>`<div class="tr no">${esc(t)}</div>`).join("")}`;
+}
+try{$("rname").value=localStorage.getItem("lq-name")||"";}catch(e){}
+$("rname").oninput=()=>{try{localStorage.setItem("lq-name",$("rname").value)}catch(e){} renderReport();};
+$("repbtn").onclick=()=>{renderReport(); $("report").hidden=false;};
+$("rclose").onclick=()=>{$("report").hidden=true;};
+$("rprint").onclick=()=>window.print();
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("report").hidden=true; });
+
+[1,2,3,4].forEach(L=>mountLab(L,$("lab"+L))); showMarks();
 </script>
 </body>
 </html>
