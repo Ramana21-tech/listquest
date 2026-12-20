@@ -127,6 +127,10 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
 .q.ok{background:var(--ok);color:#06210f}
 .term{margin-top:14px;padding:14px 18px;border-radius:18px;background:var(--code);font:400 14px/1.7 "JetBrains Mono",monospace;white-space:pre-wrap;min-height:54px}
 .sub{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.pill{font-size:13px;color:var(--muted);white-space:nowrap}.pill b{color:var(--ink)}
+.tr{padding:7px 14px;border-radius:12px;background:var(--code);margin-top:7px;font-size:14px;border-left:4px solid var(--muted)}
+.tr.ok{border-left-color:var(--ok)}.tr.no{border-left-color:var(--bad)}
+.lab textarea{min-height:170px}
 @media(max-width:560px){#shelf3 .emoji{font-size:22px}#shelf3 .name{display:none}#shelf3 .slot{height:84px}}
 @media(max-width:560px){.slot{width:84px;height:112px}.xp span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -140,6 +144,7 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
   <header class="glass">
     <div class="logo">ListQuest</div>
     <div class="xp"><span>XP</span><div class="bar"><i id="xpbar"></i></div><b id="xptxt">0</b></div>
+    <div class="pill" id="marks">Marks <b>0</b></div>
     <button class="toggle glass" id="theme" aria-label="Toggle dark and light mode">🌙</button>
   </header>
 
@@ -171,6 +176,7 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
       </div>
     </div>
   </section>
+  <div id="lab1"></div>
   </div>
 
   <div id="L2" hidden>
@@ -197,6 +203,7 @@ textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:v
         <button class="btn" id="restart2">Restart mission</button>
       </div>
     </section>
+    <div id="lab2"></div>
   </div>
 
   <div id="L3" hidden>
@@ -534,9 +541,18 @@ async function runPy(){
         s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"; s.onload=ok; s.onerror=()=>no(new Error("Could not load Python. Check your internet connection."));document.head.appendChild(s);});
       py=await loadPyodide();
     }
-    let text=""; py.setStdout({batched:s=>text+=s+"\n"}); py.setStderr({batched:s=>text+=s+"\n"});
+    if(!py.globals.get("_lq_run")) py.runPython(`import io, contextlib, traceback
+def _lq_run(src):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        try:
+            exec(compile(src, "<your code>", "exec"), {"__name__": "__main__"})
+        except BaseException:
+            traceback.print_exc(limit=-1)
+    return buf.getvalue()
+`);
     out.textContent="Running...";
-    await py.runPythonAsync($("pycode").value,{globals:py.toPy({})});
+    const text=py.globals.get("_lq_run")($("pycode").value);
     out.textContent=text||"(no output)";
   }catch(e){ out.textContent=String(e.message||e); }
 }
@@ -549,6 +565,127 @@ function setLevel4(){ [1,2,3,4].forEach(k=>{ $("L"+k).hidden=4!==k; $("lv"+k).cl
 const _setLevel=setLevel;
 setLevel=function(n){ if(n===4) return setLevel4(); $("L4").hidden=true; $("lv4").classList.remove("on"); _setLevel(n); };
 $("lv4").onclick=()=>setLevel(4);
+
+/* ---------- Code Lab: write Python, get marks ---------- */
+const CH={
+1:[
+ {title:"Create a list",task:"Make a list called <code>fruits</code> with exactly 4 fruit names, then print how many items it has.",
+  starter:"# your code here\n",
+  tests:[["fruits is a list","isinstance(fruits, list)"],["it has exactly 4 items","len(fruits) == 4"],["all items are text","all(isinstance(x, str) for x in fruits)"],["you printed 4","_out.strip().splitlines()[-1] == '4'"]],
+  hint:"Use square brackets: fruits = ['a', 'b', ...]. len(fruits) gives the count.",
+  sol:"fruits = ['apple', 'banana', 'cherry', 'mango']\nprint(len(fruits))"},
+ {title:"Index it",task:"Print the first colour, then the last colour using a negative index. Do not change the list.",
+  starter:"colors = ['red', 'green', 'blue', 'yellow']\n\n# print the first item, then the last item\n",
+  tests:[["colors is unchanged","colors == ['red', 'green', 'blue', 'yellow']"],["printed red then yellow","_out.split() == ['red', 'yellow']"],["used a negative index","'[-1]' in _src.replace(' ', '')"]],
+  hint:"The first item is colors[0]. The last item is colors[-1].",
+  sol:"colors = ['red', 'green', 'blue', 'yellow']\nprint(colors[0])\nprint(colors[-1])"},
+ {title:"Change and check",task:"Lists can be changed. Set the first score to 90, then print <code>True</code> or <code>False</code> for whether 80 is one of the scores.",
+  starter:"scores = [45, 80, 62]\n\n# 1) change the first score to 90\n# 2) print True or False: is 80 one of the scores?\n",
+  tests:[["first score is now 90","scores[0] == 90"],["other scores untouched","scores[1:] == [80, 62]"],["printed True","_out.strip().splitlines()[-1] == 'True'"],["used the in operator","' in ' in _src"]],
+  hint:"Assign with scores[0] = 90. The in operator gives True or False: 80 in scores.",
+  sol:"scores = [45, 80, 62]\nscores[0] = 90\nprint(80 in scores)"}
+],
+2:[
+ {title:"Edit the list",task:"Using list methods, add 'study' to the end, add 'wake up' to the front, and remove 'gym'. Then print the list.",
+  starter:"tasks = ['email', 'gym']\n\n# add 'study' to the end\n# add 'wake up' to the front\n# remove 'gym'\nprint(tasks)\n",
+  tests:[["final list is ['wake up', 'email', 'study']","tasks == ['wake up', 'email', 'study']"],["used append()","'.append(' in _src"],["used insert()","'.insert(' in _src"],["used remove()","'.remove(' in _src"]],
+  hint:"append(x) adds to the end. insert(0, x) adds to the front. remove(x) deletes by value.",
+  sol:"tasks = ['email', 'gym']\ntasks.append('study')\ntasks.insert(0, 'wake up')\ntasks.remove('gym')\nprint(tasks)"},
+ {title:"Sort and pop",task:"Sort <code>nums</code> from smallest to largest, pop the largest into a variable called <code>biggest</code>, then print what is left.",
+  starter:"nums = [7, 2, 9, 4]\n\n# sort, then pop the largest into biggest, then print nums\n",
+  tests:[["nums is [2, 4, 7] at the end","nums == [2, 4, 7]"],["biggest is 9","biggest == 9"],["printed [2, 4, 7]","_out.strip() == '[2, 4, 7]'"],["used sort()","'.sort(' in _src or 'sorted(' in _src"],["used pop()","'.pop(' in _src"]],
+  hint:"After nums.sort(), the largest is last, and pop() with no number removes the last item and gives it back.",
+  sol:"nums = [7, 2, 9, 4]\nnums.sort()\nbiggest = nums.pop()\nprint(nums)"},
+ {title:"Write a function",task:"Write <code>top_two(items)</code> that returns the two largest numbers as a list, largest first. It must not change the original list.",
+  starter:"def top_two(items):\n    # return the two largest numbers, largest first\n    # do not change the original list\n    pass\n",
+  tests:[["top_two([5, 1, 9, 3]) gives [9, 5]","top_two([5, 1, 9, 3]) == [9, 5]"],["top_two([2, 8]) gives [8, 2]","top_two([2, 8]) == [8, 2]"],["the original list is not changed","(lambda a: (top_two(a), a)[1])([5, 1, 9, 3]) == [5, 1, 9, 3]"],["works with duplicates","top_two([4, 4, 1]) == [4, 4]"]],
+  hint:"sorted(items, reverse=True) makes a new sorted list without touching the original. Then slice the first two.",
+  sol:"def top_two(items):\n    return sorted(items, reverse=True)[:2]"}
+]};
+let LS={}; try{LS=JSON.parse(localStorage.getItem("lq-marks")||"{}")}catch(e){}
+const saveLS=()=>{try{localStorage.setItem("lq-marks",JSON.stringify(LS))}catch(e){}};
+const maxMarks=()=>Object.values(CH).reduce((a,l)=>a+l.length*10,0);
+const gotMarks=()=>Object.values(LS).reduce((a,v)=>a+(v.best||0),0);
+function showMarks(){ $("marks").innerHTML=`Marks <b>${gotMarks()}</b>/${maxMarks()}`; }
+const GRADER=`import io, json, contextlib, traceback
+def _lq_grade(src, tests):
+    tests = json.loads(tests)
+    buf = io.StringIO()
+    ns = {"__name__": "__main__", "_src": src}
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        try:
+            exec(compile(src, "<your code>", "exec"), ns)
+        except BaseException:
+            traceback.print_exc(limit=-1)
+    ns["_out"] = buf.getvalue()
+    res = []
+    for expr in tests:
+        try:
+            res.append(bool(eval(expr, ns)))
+        except BaseException:
+            res.append(False)
+    return json.dumps({"out": buf.getvalue(), "res": res})
+`;
+async function getPy(){
+  if(!py){
+    if(!window.loadPyodide) await new Promise((ok,no)=>{const s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"; s.onload=ok; s.onerror=()=>no(new Error("Could not load Python. Check your internet connection."));document.head.appendChild(s);});
+    py=await loadPyodide();
+  }
+  if(!py.globals.get("_lq_grade")) py.runPython(GRADER);
+  return py;
+}
+const drafts={};
+function mountLab(L,el){
+  const list=CH[L]; let cur=0, solArmed=false;
+  el.innerHTML=`<section class="stage glass lab" style="margin-top:22px">
+    <h2 class="sub">Code Lab: Level ${L}</h2>
+    <p class="lead" style="margin-bottom:12px">Write real Python. <b>Run</b> to test your idea, <b>Submit</b> to get marks from hidden tests (10 marks per question).</p>
+    <div class="ops" style="justify-content:flex-start;margin:0 0 12px" data-r="tabs"></div>
+    <div class="prompt" data-r="task"></div>
+    <textarea data-r="code" spellcheck="false" aria-label="Your Python code"></textarea>
+    <div class="row"><div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" data-a="run">▶ Run</button><button class="btn" data-a="sub">✔ Submit</button>
+      <button class="btn" data-a="hint">Hint (max 8 marks)</button><button class="btn" data-a="sol">Solution (0 marks)</button></div>
+      <div class="hud"><span>This question <b data-r="best">0</b>/10</span></div></div>
+    <div class="term" data-r="out">Output appears here.</div><div data-r="tests"></div></section>`;
+  const r=n=>el.querySelector(`[data-r="${n}"]`), key=i=>L+"-"+i;
+  function draw(){
+    const c=list[cur];
+    r("tabs").innerHTML=list.map((q,i)=>{const v=LS[key(i)]; return `<button class="btn${i===cur?" on":""}" data-i="${i}">Q${i+1}${v&&v.done?` · ${v.best}/10`:""}</button>`}).join("");
+    r("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      drafts[key(cur)]=r("code").value; cur=+b.dataset.i; solArmed=false;
+      r("out").textContent="Output appears here."; r("tests").innerHTML=""; draw(); });
+    r("task").innerHTML=`<b>${c.title}.</b> ${c.task}`;
+    r("code").value=drafts[key(cur)]??c.starter;
+    r("best").textContent=(LS[key(cur)]||{}).best||0;
+  }
+  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.a, c=list[cur], k=key(cur), rec=LS[k]||(LS[k]={best:0,hint:false,sol:false,done:false});
+    drafts[k]=r("code").value;
+    if(a==="hint"){ rec.hint=true; saveLS(); r("out").textContent="Hint: "+c.hint+"\n(This question is now capped at 8 marks.)"; return; }
+    if(a==="sol"){
+      if(!solArmed){ solArmed=true; b.textContent="Click again to reveal"; return; }
+      solArmed=false; rec.sol=true; saveLS(); b.textContent="Solution (0 marks)";
+      r("out").textContent="Solution:\n"+c.sol+"\n(This question now scores 0.)"; return;
+    }
+    r("out").textContent="Loading Python (first run only)...";
+    try{
+      const p=await getPy();
+      const o=JSON.parse(p.globals.get("_lq_grade")(r("code").value, JSON.stringify(a==="run"?[]:c.tests.map(t=>t[1]))));
+      r("out").textContent=o.out||"(no output)";
+      if(a==="sub"){
+        const n=o.res.filter(Boolean).length, raw=Math.round(10*n/c.tests.length), cap=rec.sol?0:rec.hint?8:10, sc=Math.min(raw,cap), old=rec.best||0;
+        rec.done=true; if(sc>old){ rec.best=sc; gain(sc-old); } saveLS(); showMarks(); draw();
+        r("tests").innerHTML=o.res.map((ok,i)=>`<div class="tr ${ok?"ok":"no"}">${ok?"✓":"✗"} ${esc(c.tests[i][0])}</div>`).join("")
+          +`<div class="tr">Score this try: <b>${sc}/10</b>${cap<10?` (capped at ${cap}: ${rec.sol?"solution viewed":"hint used"})`:""}. Best: <b>${rec.best}/10</b></div>`;
+        if(n===c.tests.length&&cap===10) toast("🏆 Full marks!");
+      }
+    }catch(e){ r("out").textContent=String(e.message||e); }
+  });
+  draw();
+}
+mountLab(1,$("lab1")); mountLab(2,$("lab2")); showMarks();
 </script>
 </body>
 </html>
