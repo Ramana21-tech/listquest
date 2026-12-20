@@ -111,6 +111,22 @@ select.btn option{color:#1a1c3a}
 .hd.s{top:0;background:var(--a)}.hd.e{bottom:0;background:var(--c)}
 .hd:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 .btn.on{background:var(--a);color:#fff}
+.addrow{display:flex;gap:10px;flex-wrap:wrap}
+.addrow input,textarea{font:500 15px "JetBrains Mono",monospace;color:var(--ink);background:var(--code);border:1px solid var(--glass-b);border-radius:99px;padding:11px 18px;outline:0;transition:box-shadow .25s}
+.addrow input{flex:1;min-width:180px}
+.addrow input:focus,textarea:focus{box-shadow:0 0 0 3px var(--a)}
+textarea{width:100%;min-height:270px;border-radius:18px;line-height:1.6;resize:vertical;tab-size:4;white-space:pre}
+#tlist{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:18px;transition:transform .2s,box-shadow .2s}
+.trow:hover{transform:translateY(-3px) translateX(4px);box-shadow:0 14px 30px -10px var(--shadow),0 0 0 2px var(--b)}
+.trow.new{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.trow .idx{font:600 12px "JetBrains Mono",monospace;background:var(--a);color:#fff;border-radius:99px;padding:3px 10px}
+.trow .tt{flex:1;overflow-wrap:anywhere}
+.quest{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.q{padding:6px 14px;border-radius:99px;background:var(--code);font-size:14px;transition:background .4s,color .4s}
+.q.ok{background:var(--ok);color:#06210f}
+.term{margin-top:14px;padding:14px 18px;border-radius:18px;background:var(--code);font:400 14px/1.7 "JetBrains Mono",monospace;white-space:pre-wrap;min-height:54px}
+.sub{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
 @media(max-width:560px){#shelf3 .emoji{font-size:22px}#shelf3 .name{display:none}#shelf3 .slot{height:84px}}
 @media(max-width:560px){.slot{width:84px;height:112px}.xp span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -131,7 +147,7 @@ select.btn option{color:#1a1c3a}
     <button class="on" id="lv1">1 · Basics</button>
     <button id="lv2">2 · More About Lists</button>
     <button id="lv3">3 · Slicing</button>
-    <button disabled title="Coming next">4 · To-Do List 🔒</button>
+    <button id="lv4">4 · To-Do List</button>
   </nav>
   <div id="L1">
   <h1 id="title">Level 1: Meet the list</h1>
@@ -200,6 +216,31 @@ select.btn option{color:#1a1c3a}
       </div>
       <div class="code" id="code3"></div>
       <div class="row"><div class="hud"><span>Mission <b id="mi3">1</b>/5</span></div><button class="btn" id="skip3">Skip mission</button></div>
+    </section>
+  </div>
+
+  <div id="L4" hidden>
+    <h1 id="title4">Level 4: Build a to-do list</h1>
+    <p class="lead">Your tasks live in a Python list in memory. Every button below is a list method: add uses <code>append()</code>, remove uses <code>pop(index)</code>, view uses <code>enumerate()</code>.</p>
+    <section class="stage glass">
+      <div class="quest" id="quest"></div>
+      <div class="addrow">
+        <input id="tin" maxlength="40" placeholder="Type a task, press Enter" aria-label="New task">
+        <button class="btn" id="tadd">Add · append()</button>
+        <button class="btn" id="tview">View · enumerate()</button>
+      </div>
+      <ul id="tlist"></ul>
+      <div class="term" id="term">Press View to print your list.</div>
+      <div class="code" id="code4"></div>
+    </section>
+    <section class="stage glass" style="margin-top:22px">
+      <h2 class="sub">Run real Python</h2>
+      <p class="lead" style="margin-bottom:14px">This runs in your browser with Pyodide. Edit the code and press Run. The first run downloads Python (about 10 MB).</p>
+      <textarea id="pycode" spellcheck="false" aria-label="Python code"></textarea>
+      <div class="row">
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="pyrun">▶ Run</button><button class="btn" id="pysync">Load my list</button></div>
+      </div>
+      <div class="term" id="pyout">Output appears here.</div>
     </section>
   </div>
 </div>
@@ -431,6 +472,83 @@ function nextM3(){
   st=0; sp=N; stp=1; won3=false; render3();
 }
 $("skip3").onclick=nextM3;
+
+/* ---------- Level 4: to-do list in memory ---------- */
+$("title4").innerHTML=[...$("title4").textContent].map(c=>c===" "?" ":`<span>${c}</span>`).join("");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let todos=["Finish Level 4"], qs={add:0,rem:0,view:0}, done4=false, ops4=[], viewTxt="", justAdded=false;
+const DEFAULT_PY=`todos = []
+
+def add(task):
+    todos.append(task)
+
+def remove(index):
+    if 0 <= index < len(todos):
+        return todos.pop(index)
+    print("No task at index", index)
+
+def view():
+    if not todos:
+        print("Nothing to do!")
+    for i, task in enumerate(todos, 1):
+        print(f"{i}. {task}")
+
+add("Finish Level 4")
+add("Push to GitHub")
+add("Show it to HR")
+remove(1)
+view()
+`;
+$("pycode").value=DEFAULT_PY;
+
+function render4(){
+  $("tlist").innerHTML=todos.length?todos.map((t,i)=>`<li class="trow glass${justAdded&&i===todos.length-1?" new":""}"><span class="idx">${i}</span><span class="tt">${esc(t)}</span><button class="btn" data-rm="${i}">pop(${i})</button></li>`).join(""):`<li class="cm">The list is empty: []. Add a task.</li>`;
+  justAdded=false;
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.rm, r=todos.splice(i,1)[0]; qs.rem++; log4(`pop</span>(${i})   <span class="cm"># removed '${esc(r)}'</span>`); render4();
+  });
+  $("term").textContent=viewTxt||"Press View to print your list.";
+  const py=todos.map(t=>`<span class="s">'${esc(t)}'</span>`).join(", ");
+  $("code4").innerHTML=`<span class="n">todos</span> = [${py}]\n`+ops4.map(l=>`<span class="n">todos</span>.<span class="k">${l}`).join("\n")+(ops4.length?"\n":"")+`<span class="k">print</span>(<span class="k">len</span>(todos))   <span class="cm"># ${todos.length}</span>`;
+  const Q=[["Add 3 tasks",qs.add>=3],["Remove 1",qs.rem>=1],["View the list",qs.view>=1]];
+  $("quest").innerHTML=Q.map(([t,ok])=>`<span class="q${ok?" ok":""}">${ok?"✓ ":""}${t}</span>`).join("");
+  if(!done4&&Q.every(x=>x[1])){ done4=true; gain(30); toast("🏆 Level 4 cleared: You built a to-do list!"); }
+}
+function log4(l){ ops4.push(l); if(ops4.length>5) ops4.shift(); }
+function addTask(){
+  const v=$("tin").value.trim(); if(!v||todos.length>=10) return;
+  todos.push(v); qs.add++; justAdded=true; $("tin").value=""; log4(`append</span>('${esc(v)}')`); render4();
+}
+$("tadd").onclick=addTask;
+$("tin").onkeydown=e=>{ if(e.key==="Enter") addTask(); };
+$("tview").onclick=()=>{
+  qs.view++; viewTxt=todos.length?todos.map((t,i)=>`${i+1}. ${t}`).join("\n"):"Nothing to do!"; render4();
+};
+
+let py=null;
+async function runPy(){
+  const out=$("pyout"); out.textContent="Loading Python (first run only)...";
+  try{
+    if(!py){
+      if(!window.loadPyodide) await new Promise((ok,no)=>{const s=document.createElement("script");
+        s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"; s.onload=ok; s.onerror=()=>no(new Error("Could not load Python. Check your internet connection."));document.head.appendChild(s);});
+      py=await loadPyodide();
+    }
+    let text=""; py.setStdout({batched:s=>text+=s+"\n"}); py.setStderr({batched:s=>text+=s+"\n"});
+    out.textContent="Running...";
+    await py.runPythonAsync($("pycode").value,{globals:py.toPy({})});
+    out.textContent=text||"(no output)";
+  }catch(e){ out.textContent=String(e.message||e); }
+}
+$("pyrun").onclick=runPy;
+$("pysync").onclick=()=>{
+  $("pycode").value=DEFAULT_PY.split("\n\nadd(")[0].replace("todos = []","todos = "+JSON.stringify(todos))+"\n\nview()\n";
+};
+
+function setLevel4(){ [1,2,3,4].forEach(k=>{ $("L"+k).hidden=4!==k; $("lv"+k).classList.toggle("on",k===4); }); render4(); }
+const _setLevel=setLevel;
+setLevel=function(n){ if(n===4) return setLevel4(); $("L4").hidden=true; $("lv4").classList.remove("on"); _setLevel(n); };
+$("lv4").onclick=()=>setLevel(4);
 </script>
 </body>
 </html>
